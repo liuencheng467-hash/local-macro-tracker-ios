@@ -1,7 +1,14 @@
 import { View, type ViewProps } from "react-native";
+import { StyleSheet } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { cn } from "@/lib/utils";
+
+const styles = StyleSheet.create({
+  root: { flex: 1, minHeight: 0 },
+  safeArea: { flex: 1, minHeight: 0 },
+  content: { flex: 1, minHeight: 0 },
+});
 
 export interface ScreenContainerProps extends ViewProps {
   /**
@@ -54,14 +61,15 @@ export function ScreenContainer({
         "bg-background",
         containerClassName
       )}
+      style={styles.root}
       {...props}
     >
       <SafeAreaView
         edges={edges}
         className={cn("flex-1", safeAreaClassName)}
-        style={style}
+        style={[styles.safeArea, style]}
       >
-        <View className={cn("flex-1", className)}>{children}</View>
+        <View className={cn("flex-1", className)} style={styles.content}>{children}</View>
       </SafeAreaView>
     </View>
   );

@@ -57,6 +57,7 @@ export default function MealDetailScreen() {
             </View>
             <PrimaryButton label="保存为常用食谱" icon="bookmark.fill" onPress={saveAsRecipe} style={{ marginTop: 12, minHeight: 46, borderRadius: 14 }} />
             <FlatList
+              style={styles.listViewport}
               data={entries}
               keyExtractor={(item) => item.id}
               contentContainerStyle={styles.list}
@@ -98,12 +99,13 @@ export default function MealDetailScreen() {
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 4, flexDirection: "row", alignItems: "center", gap: 12 },
-  page: { flex: 1, padding: 20, paddingTop: 4 },
+  page: { flex: 1, minHeight: 0, padding: 20, paddingTop: 4 },
   totalCard: { borderWidth: 1, borderRadius: 22, padding: 17, gap: 18 },
   totalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   totalLabel: { fontSize: 12, fontWeight: "700" },
   totalCal: { marginTop: 4, fontSize: 27, fontWeight: "800", letterSpacing: -0.7 },
   totalCount: { fontSize: 12, fontWeight: "800", backgroundColor: "#DDF2EB", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 9, overflow: "hidden" },
+  listViewport: { flex: 1, minHeight: 0 },
   list: { paddingTop: 14, gap: 10, paddingBottom: 24 },
   entryCard: { borderWidth: 1, borderRadius: 18, padding: 14, gap: 13 },
   entryTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

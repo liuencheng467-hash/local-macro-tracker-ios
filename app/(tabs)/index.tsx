@@ -27,7 +27,7 @@ export default function TodayScreen() {
 
   return (
     <ScreenContainer className="flex-1" edges={["top", "left", "right"]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenTitle eyebrow={dayLabel} title="今天，吃得怎样？" right={<IconButton name="calendar" onPress={() => router.push("/history" as never)} accessibilityLabel="查看历史记录" />} />
 
         {!goals.initialized ? <Pressable onPress={() => router.push("/onboarding")} style={({ pressed }) => [styles.goalPrompt, pressed && styles.pressed]}><View><Text style={styles.goalPromptTitle}>先设定你的每日目标</Text><Text style={styles.goalPromptCopy}>花 30 秒，让每一餐都有方向</Text></View><IconSymbol name="chevron.right" size={22} color="#196C5B" /></Pressable> : null}
@@ -63,6 +63,7 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
+  scroll: { flex: 1, minHeight: 0 },
   content: { padding: 20, paddingBottom: 28, gap: 18 },
   heroCard: { borderWidth: 1, borderRadius: 28, padding: 20, gap: 22 },
   macroStack: { gap: 17 },

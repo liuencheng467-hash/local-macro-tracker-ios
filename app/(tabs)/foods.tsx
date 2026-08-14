@@ -37,6 +37,7 @@ export default function FoodsScreen() {
         <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}><IconSymbol name="magnifyingglass" size={20} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="搜索食物、品牌或分类" placeholderTextColor={colors.muted} style={[styles.searchInput, { color: colors.foreground }]} returnKeyType="done" /></View>
         <View style={styles.segmented}>{([ ["all", "全部"], ["custom", "我的食物"], ["favorite", "收藏"] ] as const).map(([id, label]) => <Pressable key={id} onPress={() => setFilter(id)} style={({ pressed }) => [styles.segment, filter === id && styles.segmentActive, pressed && styles.pressed]}><Text style={[styles.segmentText, { color: filter === id ? "#FFFFFF" : colors.muted }]}>{label}</Text></Pressable>)}</View>
         <FlatList
+          style={styles.listViewport}
           data={filteredFoods}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
@@ -57,13 +58,14 @@ export default function FoodsScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, paddingHorizontal: 20 },
+  page: { flex: 1, minHeight: 0, paddingHorizontal: 20 },
   search: { height: 52, borderRadius: 16, borderWidth: 1, paddingHorizontal: 15, alignItems: "center", flexDirection: "row", gap: 10 },
   searchInput: { flex: 1, fontSize: 15, fontWeight: "600" },
   segmented: { flexDirection: "row", backgroundColor: "#EAEFEA", padding: 4, borderRadius: 14, marginTop: 14, gap: 4 },
   segment: { flex: 1, minHeight: 34, borderRadius: 10, justifyContent: "center", alignItems: "center" },
   segmentActive: { backgroundColor: "#196C5B" },
   segmentText: { fontSize: 12, fontWeight: "800" },
+  listViewport: { flex: 1, minHeight: 0 },
   list: { paddingVertical: 14, paddingBottom: 28, gap: 9 },
   count: { fontSize: 12, fontWeight: "700", marginBottom: 2 },
   foodCard: { minHeight: 72, borderRadius: 18, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
