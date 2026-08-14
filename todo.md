@@ -16,3 +16,4 @@
 - [x] 修复 iOS 构建缺失 EAS projectId 的项目关联配置
 - [x] 排查实际构建版本仍未读取 EAS projectId 的问题
 - [x] 修复 EAS 读取 app.config.ts 时的 CommonJS 解析错误
+- [x] 为食物库增加带二次确认的删除入口，并保留历史餐次记录快照

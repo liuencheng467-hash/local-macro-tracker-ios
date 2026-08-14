@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { IconButton, ScreenTitle } from "@/components/nutrition-ui";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -11,7 +11,7 @@ import { formatCalories } from "@/lib/nutrition";
 
 export default function FoodsScreen() {
   const colors = useColors();
-  const { foods, toggleFavorite } = useAppData();
+  const { foods, toggleFavorite, deleteFood } = useAppData();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "custom" | "favorite">("all");
   const filteredFoods = useMemo(() => foods.filter((food) => {
@@ -19,6 +19,16 @@ export default function FoodsScreen() {
     const matchedFilter = filter === "all" || (filter === "custom" ? food.custom : food.favorite);
     return matchedQuery && matchedFilter;
   }), [filter, foods, query]);
+  const confirmDelete = (id: string, name: string) => {
+    Alert.alert(
+      `删除「${name}」？`,
+      "该食物会从本地食物库移除；已记录到餐次中的历史营养数据会完整保留。",
+      [
+        { text: "取消", style: "cancel" },
+        { text: "删除", style: "destructive", onPress: () => deleteFood(id) },
+      ],
+    );
+  };
 
   return (
     <ScreenContainer className="flex-1" edges={["top", "left", "right"]}>
@@ -34,7 +44,10 @@ export default function FoodsScreen() {
           ListHeaderComponent={<Text style={[styles.count, { color: colors.muted }]}>{filter === "custom" ? "手动录入的本地食物" : `共 ${filteredFoods.length} 种食物`}</Text>}
           renderItem={({ item }) => <Pressable onPress={() => router.push({ pathname: "/add-entry", params: { foodId: item.id } })} style={({ pressed }) => [styles.foodCard, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}>
             <View style={styles.foodMain}><View style={[styles.categoryMark, { backgroundColor: item.custom ? "#DDF2EB" : "#F2F3EF" }]}><Text style={[styles.categoryMarkText, { color: item.custom ? "#196C5B" : colors.muted }]}>{item.category.slice(0, 1)}</Text></View><View style={styles.foodCopy}><View style={styles.foodNameRow}><Text style={[styles.foodName, { color: colors.foreground }]}>{item.name}</Text>{item.custom ? <Text style={styles.customBadge}>我的</Text> : null}</View><Text style={[styles.foodMeta, { color: colors.muted }]}>每 {item.baseAmount}{item.unit} · {formatCalories(item.nutrients.calories)}</Text></View></View>
-            <Pressable accessibilityRole="button" accessibilityLabel={`收藏 ${item.name}`} onPress={(event) => { event.stopPropagation(); toggleFavorite(item.id); }} style={({ pressed }) => [styles.starButton, pressed && styles.pressed]}><IconSymbol name="bookmark.fill" size={20} color={item.favorite ? "#196C5B" : "#C9D1CC"} /></Pressable>
+            <View style={styles.foodActions}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`收藏 ${item.name}`} onPress={(event) => { event.stopPropagation(); toggleFavorite(item.id); }} style={({ pressed }) => [styles.starButton, pressed && styles.pressed]}><IconSymbol name="bookmark.fill" size={20} color={item.favorite ? "#196C5B" : "#C9D1CC"} /></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`删除 ${item.name}`} onPress={(event) => { event.stopPropagation(); confirmDelete(item.id, item.name); }} style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}><IconSymbol name="trash" size={19} color={colors.error} /></Pressable>
+            </View>
           </Pressable>}
           ListEmptyComponent={<View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.emptyTitle, { color: colors.foreground }]}>没有找到食物</Text><Text style={[styles.emptyCopy, { color: colors.muted }]}>试试换个关键词，或在右上角手动新建。</Text></View>}
         />
@@ -62,7 +75,9 @@ const styles = StyleSheet.create({
   foodName: { fontSize: 15, fontWeight: "800" },
   customBadge: { backgroundColor: "#DDF2EB", color: "#196C5B", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden", fontSize: 10, fontWeight: "800" },
   foodMeta: { fontSize: 12, fontWeight: "600" },
-  starButton: { width: 40, height: 40, justifyContent: "center", alignItems: "flex-end" },
+  foodActions: { flexDirection: "row", alignItems: "center", gap: 2 },
+  starButton: { width: 32, height: 40, justifyContent: "center", alignItems: "center" },
+  deleteButton: { width: 32, height: 40, justifyContent: "center", alignItems: "center" },
   pressed: { opacity: 0.68, transform: [{ scale: 0.98 }] },
   empty: { marginTop: 28, padding: 22, borderWidth: 1, borderRadius: 20, alignItems: "center" },
   emptyTitle: { fontSize: 16, fontWeight: "800" },
