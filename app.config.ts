@@ -79,6 +79,11 @@ const config: ExpoConfig = {
       },
     ],
   },
+  extra: {
+    eas: {
+      projectId: "ddcec94b-0ade-420a-a132-881dcd90a2ab",
+    },
+  },
   web: {
     bundler: "metro",
     output: "static",
