@@ -19,3 +19,4 @@
 - [x] 为食物库增加带二次确认的删除入口，并保留历史餐次记录快照
 - [x] 修复手机端 Expo 预览访问开发服务时的 HTTP 500 错误
 - [x] 修复 EAS 构建中 slug 被解析为 app-template 的配置冲突并设置版本来源
+- [x] 显式配置 EAS 建议的 iOS Bundle Identifier，消除云端构建交互阻塞
