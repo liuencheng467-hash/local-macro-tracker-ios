@@ -15,3 +15,7 @@
 本地以与云端相同的生产环境变量解析 `app.json`，可得到一致的 `slug: local-macro-tracker-ios`、`ios.bundleIdentifier: com.maxliu123.localmacrotrackerios` 与 EAS `projectId`。静态配置、`eas.json` 与 `package.json` 已被 Git 跟踪；项目没有 `.easignore`，`.gitignore` 也未排除 `app.json`。
 
 然而，Expo 的远程 Builds 页面没有任何已创建的远程构建，且 Manus 构建日志始终在本地执行 `eas build` 的 Bundle Identifier 问答之前停滞。这表明问题发生在构建提交给 Expo 之前。后续审计将核对构建服务是否从 `template.json` 的陈旧模板文件清单重建源代码；该文件仍嵌入模板默认 `package.json` 和动态 `app.config.ts`，而没有当前静态 `app.json`。
+
+## 网页备用入口
+
+为替代不稳定的 Expo Go 连接，生产 `build` 流程现在先执行 `expo export --platform web` 并生成 `web-build`，再编译 Node 服务。服务检测到静态产物后会托管网页资源，并为非 API 路由返回应用入口，从而使已发布域名可在手机 Safari 中访问。

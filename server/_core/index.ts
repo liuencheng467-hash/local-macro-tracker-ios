@@ -2,6 +2,8 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
+import { existsSync } from "fs";
+import { resolve } from "path";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
@@ -69,6 +71,16 @@ async function startServer() {
       createContext,
     }),
   );
+
+  const webBuildPath = resolve(process.cwd(), "web-build");
+  const webEntryPath = resolve(webBuildPath, "index.html");
+  if (existsSync(webEntryPath)) {
+    app.use(express.static(webBuildPath, { index: "index.html" }));
+    app.get("/{*path}", (req, res, next) => {
+      if (req.path.startsWith("/api/")) return next();
+      res.sendFile(webEntryPath);
+    });
+  }
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);

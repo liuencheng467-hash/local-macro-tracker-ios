@@ -23,3 +23,7 @@
 - [x] 确认当前 EAS 构建使用最新版本快照，避免旧构建持续等待 Bundle Identifier 输入
 - [x] 审计 Expo/EAS 全部配置与发布链路，修复云端构建忽略 iOS Bundle Identifier 的根因
 - [x] 生成并提交原生 iOS 项目文件，固定 Bundle Identifier 以消除 EAS 交互提示
+- [ ] 用户配置或加入 Apple Developer Team 后重新执行 iOS 签名与构建
+- [x] 验证 Expo Go iOS 预览清单并指导用户免费真机运行
+- [x] 验证移动端网页版本，并提供 Safari 添加主屏幕的替代使用方案
+- [x] 构建并托管 Expo 网页静态产物，修复已发布域名返回 404 的问题
