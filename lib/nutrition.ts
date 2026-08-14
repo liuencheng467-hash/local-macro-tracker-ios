@@ -193,6 +193,23 @@ export const sumNutrients = (items: Array<Nutrients | FoodEntry>) =>
     };
   }, { ...EMPTY_NUTRIENTS });
 
+export type DailyHistory = {
+  date: string;
+  entries: FoodEntry[];
+  total: Nutrients;
+};
+
+/** 将本地饮食记录按日期倒序归档，用于历史页面逐日回看。 */
+export const dailyHistories = (entries: FoodEntry[]): DailyHistory[] => {
+  const grouped = entries.reduce<Record<string, FoodEntry[]>>((result, entry) => {
+    result[entry.date] = [...(result[entry.date] ?? []), entry];
+    return result;
+  }, {});
+  return Object.entries(grouped)
+    .sort(([left], [right]) => right.localeCompare(left))
+    .map(([date, dayEntries]) => ({ date, entries: dayEntries, total: sumNutrients(dayEntries) }));
+};
+
 export const nutrientsForAmount = (food: Pick<Food, "baseAmount" | "nutrients">, amount: number): Nutrients => {
   const ratio = food.baseAmount > 0 ? amount / food.baseAmount : 0;
   return {

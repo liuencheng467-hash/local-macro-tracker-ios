@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { IconButton, ScreenTitle } from "@/components/nutrition-ui";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -20,9 +20,14 @@ export default function FoodsScreen() {
     return matchedQuery && matchedFilter;
   }), [filter, foods, query]);
   const confirmDelete = (id: string, name: string) => {
+    const message = "该食物会从本地食物库移除；已记录到餐次中的历史营养数据会完整保留。";
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      if (window.confirm(`删除「${name}」？\n\n${message}`)) deleteFood(id);
+      return;
+    }
     Alert.alert(
       `删除「${name}」？`,
-      "该食物会从本地食物库移除；已记录到餐次中的历史营养数据会完整保留。",
+      message,
       [
         { text: "取消", style: "cancel" },
         { text: "删除", style: "destructive", onPress: () => deleteFood(id) },
@@ -43,13 +48,13 @@ export default function FoodsScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
           ListHeaderComponent={<Text style={[styles.count, { color: colors.muted }]}>{filter === "custom" ? "手动录入的本地食物" : `共 ${filteredFoods.length} 种食物`}</Text>}
-          renderItem={({ item }) => <Pressable onPress={() => router.push({ pathname: "/add-entry", params: { foodId: item.id } })} style={({ pressed }) => [styles.foodCard, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}>
-            <View style={styles.foodMain}><View style={[styles.categoryMark, { backgroundColor: item.custom ? "#DDF2EB" : "#F2F3EF" }]}><Text style={[styles.categoryMarkText, { color: item.custom ? "#196C5B" : colors.muted }]}>{item.category.slice(0, 1)}</Text></View><View style={styles.foodCopy}><View style={styles.foodNameRow}><Text style={[styles.foodName, { color: colors.foreground }]}>{item.name}</Text>{item.custom ? <Text style={styles.customBadge}>我的</Text> : null}</View><Text style={[styles.foodMeta, { color: colors.muted }]}>每 {item.baseAmount}{item.unit} · {formatCalories(item.nutrients.calories)}</Text></View></View>
+          renderItem={({ item }) => <View style={[styles.foodCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Pressable onPress={() => router.push({ pathname: "/add-entry", params: { foodId: item.id } })} style={({ pressed }) => [styles.foodMain, pressed && styles.pressed]}><View style={[styles.categoryMark, { backgroundColor: item.custom ? "#DDF2EB" : "#F2F3EF" }]}><Text style={[styles.categoryMarkText, { color: item.custom ? "#196C5B" : colors.muted }]}>{item.category.slice(0, 1)}</Text></View><View style={styles.foodCopy}><View style={styles.foodNameRow}><Text style={[styles.foodName, { color: colors.foreground }]}>{item.name}</Text>{item.custom ? <Text style={styles.customBadge}>我的</Text> : null}</View><Text style={[styles.foodMeta, { color: colors.muted }]}>每 {item.baseAmount}{item.unit} · {formatCalories(item.nutrients.calories)}</Text></View></Pressable>
             <View style={styles.foodActions}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`收藏 ${item.name}`} onPress={(event) => { event.stopPropagation(); toggleFavorite(item.id); }} style={({ pressed }) => [styles.starButton, pressed && styles.pressed]}><IconSymbol name="bookmark.fill" size={20} color={item.favorite ? "#196C5B" : "#C9D1CC"} /></Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={`删除 ${item.name}`} onPress={(event) => { event.stopPropagation(); confirmDelete(item.id, item.name); }} style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}><IconSymbol name="trash" size={19} color={colors.error} /></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`收藏 ${item.name}`} onPress={() => toggleFavorite(item.id)} style={({ pressed }) => [styles.starButton, pressed && styles.pressed]}><IconSymbol name="bookmark.fill" size={20} color={item.favorite ? "#196C5B" : "#C9D1CC"} /></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`删除 ${item.name}`} onPress={() => confirmDelete(item.id, item.name)} style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}><IconSymbol name="trash" size={19} color={colors.error} /></Pressable>
             </View>
-          </Pressable>}
+          </View>}
           ListEmptyComponent={<View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.emptyTitle, { color: colors.foreground }]}>没有找到食物</Text><Text style={[styles.emptyCopy, { color: colors.muted }]}>试试换个关键词，或在右上角手动新建。</Text></View>}
         />
       </View>
