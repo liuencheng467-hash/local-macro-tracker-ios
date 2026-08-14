@@ -18,3 +18,4 @@
 - [x] 修复 EAS 读取 app.config.ts 时的 CommonJS 解析错误
 - [x] 为食物库增加带二次确认的删除入口，并保留历史餐次记录快照
 - [x] 修复手机端 Expo 预览访问开发服务时的 HTTP 500 错误
+- [x] 修复 EAS 构建中 slug 被解析为 app-template 的配置冲突并设置版本来源
