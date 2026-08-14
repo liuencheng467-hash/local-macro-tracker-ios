@@ -1,0 +1,70 @@
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+import { IconButton, ScreenTitle } from "@/components/nutrition-ui";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { ScreenContainer } from "@/components/screen-container";
+import { useColors } from "@/hooks/use-colors";
+import { useAppData } from "@/lib/app-data";
+import { formatCalories } from "@/lib/nutrition";
+
+export default function FoodsScreen() {
+  const colors = useColors();
+  const { foods, toggleFavorite } = useAppData();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "custom" | "favorite">("all");
+  const filteredFoods = useMemo(() => foods.filter((food) => {
+    const matchedQuery = food.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) || food.category.includes(query.trim());
+    const matchedFilter = filter === "all" || (filter === "custom" ? food.custom : food.favorite);
+    return matchedQuery && matchedFilter;
+  }), [filter, foods, query]);
+
+  return (
+    <ScreenContainer className="flex-1" edges={["top", "left", "right"]}>
+      <View style={styles.page}>
+        <ScreenTitle eyebrow="本地食物库" title="食物" right={<IconButton name="plus" onPress={() => router.push("/food-form")} accessibilityLabel="手动新建食物" />} />
+        <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}><IconSymbol name="magnifyingglass" size={20} color={colors.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="搜索食物、品牌或分类" placeholderTextColor={colors.muted} style={[styles.searchInput, { color: colors.foreground }]} returnKeyType="done" /></View>
+        <View style={styles.segmented}>{([ ["all", "全部"], ["custom", "我的食物"], ["favorite", "收藏"] ] as const).map(([id, label]) => <Pressable key={id} onPress={() => setFilter(id)} style={({ pressed }) => [styles.segment, filter === id && styles.segmentActive, pressed && styles.pressed]}><Text style={[styles.segmentText, { color: filter === id ? "#FFFFFF" : colors.muted }]}>{label}</Text></Pressable>)}</View>
+        <FlatList
+          data={filteredFoods}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={<Text style={[styles.count, { color: colors.muted }]}>{filter === "custom" ? "手动录入的本地食物" : `共 ${filteredFoods.length} 种食物`}</Text>}
+          renderItem={({ item }) => <Pressable onPress={() => router.push({ pathname: "/add-entry", params: { foodId: item.id } })} style={({ pressed }) => [styles.foodCard, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}>
+            <View style={styles.foodMain}><View style={[styles.categoryMark, { backgroundColor: item.custom ? "#DDF2EB" : "#F2F3EF" }]}><Text style={[styles.categoryMarkText, { color: item.custom ? "#196C5B" : colors.muted }]}>{item.category.slice(0, 1)}</Text></View><View style={styles.foodCopy}><View style={styles.foodNameRow}><Text style={[styles.foodName, { color: colors.foreground }]}>{item.name}</Text>{item.custom ? <Text style={styles.customBadge}>我的</Text> : null}</View><Text style={[styles.foodMeta, { color: colors.muted }]}>每 {item.baseAmount}{item.unit} · {formatCalories(item.nutrients.calories)}</Text></View></View>
+            <Pressable accessibilityRole="button" accessibilityLabel={`收藏 ${item.name}`} onPress={(event) => { event.stopPropagation(); toggleFavorite(item.id); }} style={({ pressed }) => [styles.starButton, pressed && styles.pressed]}><IconSymbol name="bookmark.fill" size={20} color={item.favorite ? "#196C5B" : "#C9D1CC"} /></Pressable>
+          </Pressable>}
+          ListEmptyComponent={<View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.emptyTitle, { color: colors.foreground }]}>没有找到食物</Text><Text style={[styles.emptyCopy, { color: colors.muted }]}>试试换个关键词，或在右上角手动新建。</Text></View>}
+        />
+      </View>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, paddingHorizontal: 20 },
+  search: { height: 52, borderRadius: 16, borderWidth: 1, paddingHorizontal: 15, alignItems: "center", flexDirection: "row", gap: 10 },
+  searchInput: { flex: 1, fontSize: 15, fontWeight: "600" },
+  segmented: { flexDirection: "row", backgroundColor: "#EAEFEA", padding: 4, borderRadius: 14, marginTop: 14, gap: 4 },
+  segment: { flex: 1, minHeight: 34, borderRadius: 10, justifyContent: "center", alignItems: "center" },
+  segmentActive: { backgroundColor: "#196C5B" },
+  segmentText: { fontSize: 12, fontWeight: "800" },
+  list: { paddingVertical: 14, paddingBottom: 28, gap: 9 },
+  count: { fontSize: 12, fontWeight: "700", marginBottom: 2 },
+  foodCard: { minHeight: 72, borderRadius: 18, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  foodMain: { flexDirection: "row", alignItems: "center", flex: 1, gap: 11 },
+  categoryMark: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  categoryMarkText: { fontSize: 16, fontWeight: "800" },
+  foodCopy: { flex: 1, gap: 4 },
+  foodNameRow: { flexDirection: "row", gap: 7, alignItems: "center" },
+  foodName: { fontSize: 15, fontWeight: "800" },
+  customBadge: { backgroundColor: "#DDF2EB", color: "#196C5B", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden", fontSize: 10, fontWeight: "800" },
+  foodMeta: { fontSize: 12, fontWeight: "600" },
+  starButton: { width: 40, height: 40, justifyContent: "center", alignItems: "flex-end" },
+  pressed: { opacity: 0.68, transform: [{ scale: 0.98 }] },
+  empty: { marginTop: 28, padding: 22, borderWidth: 1, borderRadius: 20, alignItems: "center" },
+  emptyTitle: { fontSize: 16, fontWeight: "800" },
+  emptyCopy: { fontSize: 13, textAlign: "center", marginTop: 6 },
+});
