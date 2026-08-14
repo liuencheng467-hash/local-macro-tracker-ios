@@ -9,3 +9,9 @@
 后续构建日志显示项目 slug 被解析为 `app-template`。根因是 `package.json` 仍保留模板包名称；已更新为 `local-macro-tracker-ios`，与 Expo slug 和远程 EAS 项目一致。同时，在 `eas.json` 中设置 `cli.appVersionSource: "local"`，消除未来版本要求的配置警告。
 
 当云端构建流程询问 iOS Bundle Identifier 时，已在静态 `app.json` 中显式设置为 `com.maxliu123.localmacrotrackerios`，避免后续构建因等待交互输入而停滞。
+
+## 2026-08-14 全链路审计
+
+本地以与云端相同的生产环境变量解析 `app.json`，可得到一致的 `slug: local-macro-tracker-ios`、`ios.bundleIdentifier: com.maxliu123.localmacrotrackerios` 与 EAS `projectId`。静态配置、`eas.json` 与 `package.json` 已被 Git 跟踪；项目没有 `.easignore`，`.gitignore` 也未排除 `app.json`。
+
+然而，Expo 的远程 Builds 页面没有任何已创建的远程构建，且 Manus 构建日志始终在本地执行 `eas build` 的 Bundle Identifier 问答之前停滞。这表明问题发生在构建提交给 Expo 之前。后续审计将核对构建服务是否从 `template.json` 的陈旧模板文件清单重建源代码；该文件仍嵌入模板默认 `package.json` 和动态 `app.config.ts`，而没有当前静态 `app.json`。
