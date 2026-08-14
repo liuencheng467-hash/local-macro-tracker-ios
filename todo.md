@@ -22,3 +22,4 @@
 - [x] 显式配置 EAS 建议的 iOS Bundle Identifier，消除云端构建交互阻塞
 - [x] 确认当前 EAS 构建使用最新版本快照，避免旧构建持续等待 Bundle Identifier 输入
 - [x] 审计 Expo/EAS 全部配置与发布链路，修复云端构建忽略 iOS Bundle Identifier 的根因
+- [x] 生成并提交原生 iOS 项目文件，固定 Bundle Identifier 以消除 EAS 交互提示

@@ -38,8 +38,7 @@ yarn-error.*
 
 app-example
 
-# generated native folders
-/ios
+# generated Android folder
 /android
 
 # IDE
