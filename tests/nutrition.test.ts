@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entryNutrients, nutrientsForAmount, sumNutrients } from "../lib/nutrition";
+import { caloriesFromMacros, entryNutrients, nutrientsForAmount, sumNutrients } from "../lib/nutrition";
 
 describe("营养素计算", () => {
   it("按食物基础重量正确换算份量营养值", () => {
@@ -33,5 +33,10 @@ describe("营养素计算", () => {
       { calories: 220, protein: 12, carbs: 40, fat: 3 },
     ]);
     expect(result).toEqual({ calories: 520, protein: 37, carbs: 70, fat: 12 });
+  });
+
+  it("按蛋白质、碳水和脂肪自动计算热量", () => {
+    expect(caloriesFromMacros({ protein: 31, carbs: 0, fat: 3.6 })).toBe(156.4);
+    expect(caloriesFromMacros({ protein: 12.5, carbs: 30.2, fat: 8.1 })).toBe(243.7);
   });
 });

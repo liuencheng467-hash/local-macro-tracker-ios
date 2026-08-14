@@ -61,6 +61,10 @@ export const MEALS: Array<{ id: MealId; label: string; subtitle: string; icon: s
 
 export const EMPTY_NUTRIENTS: Nutrients = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 
+/** 依据营养学通用换算：蛋白质 4、碳水 4、脂肪 9 kcal/g。 */
+export const caloriesFromMacros = (nutrients: Pick<Nutrients, "protein" | "carbs" | "fat">) =>
+  Math.round((nutrients.protein * 4 + nutrients.carbs * 4 + nutrients.fat * 9) * 10) / 10;
+
 export const DEFAULT_GOALS: DailyGoals = {
   calories: 2000,
   protein: 120,
