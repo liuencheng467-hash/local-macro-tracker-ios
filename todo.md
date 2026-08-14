@@ -20,3 +20,4 @@
 - [x] 修复手机端 Expo 预览访问开发服务时的 HTTP 500 错误
 - [x] 修复 EAS 构建中 slug 被解析为 app-template 的配置冲突并设置版本来源
 - [x] 显式配置 EAS 建议的 iOS Bundle Identifier，消除云端构建交互阻塞
+- [x] 确认当前 EAS 构建使用最新版本快照，避免旧构建持续等待 Bundle Identifier 输入
