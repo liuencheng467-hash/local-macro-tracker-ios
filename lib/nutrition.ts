@@ -210,6 +210,10 @@ export const dailyHistories = (entries: FoodEntry[]): DailyHistory[] => {
     .map(([date, dayEntries]) => ({ date, entries: dayEntries, total: sumNutrients(dayEntries) }));
 };
 
+/** 移除某个日期的全部条目，供历史记录的整日删除操作使用。 */
+export const entriesWithoutDate = (entries: FoodEntry[], date: string) =>
+  entries.filter((entry) => entry.date !== date);
+
 export const nutrientsForAmount = (food: Pick<Food, "baseAmount" | "nutrients">, amount: number): Nutrients => {
   const ratio = food.baseAmount > 0 ? amount / food.baseAmount : 0;
   return {

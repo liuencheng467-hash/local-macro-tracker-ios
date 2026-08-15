@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { caloriesFromMacros, dailyHistories, entryNutrients, nutrientsForAmount, sumNutrients } from "../lib/nutrition";
+import { caloriesFromMacros, dailyHistories, entriesWithoutDate, entryNutrients, FoodEntry, nutrientsForAmount, sumNutrients } from "../lib/nutrition";
 
 describe("营养素计算", () => {
   it("按食物基础重量正确换算份量营养值", () => {
@@ -49,5 +49,14 @@ describe("营养素计算", () => {
     expect(records.map((day) => day.date)).toEqual(["2026-08-14", "2026-08-11"]);
     expect(records[0].entries).toHaveLength(2);
     expect(records[0].total.calories).toBe(165);
+  });
+
+  it("删除某一天时只移除该日期的全部条目", () => {
+    const entries: FoodEntry[] = [
+      { id: "entry-1", foodId: "egg", foodName: "鸡蛋", foodUnit: "个", foodBaseAmount: 1, foodNutrients: { calories: 72, protein: 6.3, carbs: 0.4, fat: 4.8 }, amount: 1, meal: "breakfast", date: "2026-08-14", createdAt: "2026-08-14T08:00:00Z" },
+      { id: "entry-2", foodId: "rice", foodName: "米饭", foodUnit: "g", foodBaseAmount: 100, foodNutrients: { calories: 116, protein: 2.6, carbs: 25.9, fat: 0.3 }, amount: 100, meal: "lunch", date: "2026-08-13", createdAt: "2026-08-13T12:00:00Z" },
+      { id: "entry-3", foodId: "banana", foodName: "香蕉", foodUnit: "g", foodBaseAmount: 100, foodNutrients: { calories: 93, protein: 1.4, carbs: 22, fat: 0.3 }, amount: 100, meal: "snack", date: "2026-08-14", createdAt: "2026-08-14T16:00:00Z" },
+    ];
+    expect(entriesWithoutDate(entries, "2026-08-14").map((entry) => entry.id)).toEqual(["entry-2"]);
   });
 });

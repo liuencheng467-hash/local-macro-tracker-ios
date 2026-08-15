@@ -6,6 +6,7 @@ import {
   DailyGoals,
   Food,
   FoodEntry,
+  entriesWithoutDate,
   getLocalDate,
   makeDefaultData,
   MealId,
@@ -23,6 +24,7 @@ type AppDataContextValue = AppData & {
   addEntry: (input: Omit<FoodEntry, "id" | "createdAt">) => void;
   updateEntry: (entryId: string, input: Partial<Pick<FoodEntry, "amount" | "meal" | "date">>) => void;
   deleteEntry: (entryId: string) => void;
+  deleteEntriesForDate: (date: string) => void;
   updateGoals: (goals: DailyGoals) => void;
   saveRecipe: (recipe: Omit<Recipe, "id" | "createdAt"> & { id?: string }) => void;
   deleteRecipe: (recipeId: string) => void;
@@ -92,6 +94,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       entries: previous.entries.map((entry) => entry.id === entryId ? { ...entry, ...input } : entry),
     })),
     deleteEntry: (entryId) => setData((previous) => ({ ...previous, entries: previous.entries.filter((entry) => entry.id !== entryId) })),
+    deleteEntriesForDate: (date) => setData((previous) => ({ ...previous, entries: entriesWithoutDate(previous.entries, date) })),
     updateGoals: (goals) => setData((previous) => ({ ...previous, goals })),
     saveRecipe: (recipe) => setData((previous) => {
       const id = recipe.id ?? stableId("recipe");
