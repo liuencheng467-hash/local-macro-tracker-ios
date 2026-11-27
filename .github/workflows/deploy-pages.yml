@@ -41,6 +41,13 @@ jobs:
       - name: Configure custom domain
         run: printf 'liuencheng.cn\n' > web-build/CNAME
 
+      - name: Include Christmas tree page
+        run: |
+          mkdir -p web-build/christmas-tree
+          curl --fail --silent --show-error --location --retry 3 \
+            --output web-build/christmas-tree/index.html \
+            https://raw.githubusercontent.com/liuencheng467-hash/christmas-tree/b6c315877570ad2dce1645b6ce3cf3b8b8b06c84/index.html
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
